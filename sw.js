@@ -1,5 +1,5 @@
 // オフライン対応：アプリ本体をキャッシュ（キャッシュ優先、裏で更新）
-const VERSION = 'pocketscan-v1.0.0';
+const VERSION = 'pocketscan-v1.0.1';
 const ASSETS = [
   './',
   './index.html',

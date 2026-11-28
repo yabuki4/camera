@@ -4,7 +4,7 @@ import { Camera, normalizeImageFile } from './camera.js';
 import { buildPdf } from './pdf.js';
 import { h, esc, icon, toast, sheet, actionSheet, confirmDialog, promptDialog, formatBytes } from './ui.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 
 const FILTERS = [
   { id: 'original', label: 'オリジナル' },
@@ -1126,9 +1126,13 @@ function cameraScreen({ docId = null, allowPhoto = true } = {}) {
     const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
     if (overlay.width !== W || overlay.height !== H) { overlay.width = W; overlay.height = H; }
     octx.clearRect(0, 0, W, H);
+    const vr = containRect(video.videoWidth, video.videoHeight, r.width, r.height);
+    // プレビューをキャンバスに描画（iOS の PWA で <video> が黒く表示される問題の対策）
+    if (running && video.videoWidth && video.readyState >= 2) {
+      try { octx.drawImage(video, vr.x * dpr, vr.y * dpr, vr.w * dpr, vr.h * dpr); } catch { /* 無視 */ }
+    }
     if (mode !== 'doc' || !liveQuad || !video.videoWidth) { shownQuad = null; return; }
     shownQuad = shownQuad && quadDist(shownQuad, liveQuad) < 0.15 ? lerpQuad(shownQuad, liveQuad, 0.35) : liveQuad;
-    const vr = containRect(video.videoWidth, video.videoHeight, r.width, r.height);
     const pts = shownQuad.map((c) => ({ x: (vr.x + c.x * vr.w) * dpr, y: (vr.y + c.y * vr.h) * dpr }));
     octx.beginPath();
     pts.forEach((p, i) => (i ? octx.lineTo(p.x, p.y) : octx.moveTo(p.x, p.y)));

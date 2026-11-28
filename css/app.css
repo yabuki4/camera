@@ -71,9 +71,10 @@ input, select { font: inherit; }
 .screen.home { transform: none; }
 .screen.in { transform: none; }
 .screen.out { transform: translateX(100%); }
-.screen.camera { transform: translateY(100%); background: #000; color: #fff; }
-.screen.camera.in { transform: none; }
-.screen.camera.out { transform: translateY(100%); }
+/* カメラ画面は transform を使わない（iOS で映像が黒くなるのを防ぐ） */
+.screen.camera { transform: none; will-change: auto; opacity: 0; transition: opacity 0.2s; background: #000; color: #fff; }
+.screen.camera.in { opacity: 1; }
+.screen.camera.out { opacity: 0; transform: none; }
 .screen.crop { background: #0b0b0d; color: #fff; }
 
 .appbar {
